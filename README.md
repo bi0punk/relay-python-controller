@@ -21,7 +21,7 @@ Controlador IoT para manejar relés Arduino a través de Flask y TCP sockets. In
 
 ## Características
 
-- Control de hasta 4 relés desde interfaz web (Flask + HTML/JS).
+- Control de 3 relés desde la interfaz web y la CLI (el firmware soporta hasta 4, pero la app expone `on1`/`off1` a `on3`/`off3`).
 - API JSON con autenticación por token (`X-API-Token`).
 - CLI interactiva para enviar comandos TCP directamente.
 - Lectura de sensores (humedad, temperatura) desde el Arduino.
@@ -46,7 +46,7 @@ flowchart TD
 
   WIN --> SOCK[Socket TCP<br/>ARDUINO_IP:ARDUINO_PORT]
   SOCK --> ARD[Arduino + Ethernet Shield]
-  ARD --> RELAY[Relés 1-4<br/>pins 2-5]
+  ARD --> RELAY[Relés 1-3<br/>pins 2-4]
   ARD --> MOIST[Sensor humedad A0]
 
   ARD -->|respuesta| SOCK
@@ -121,19 +121,21 @@ python main.py
 # Abrir http://127.0.0.1:5000
 ```
 
-Endpoints de la API (requieren cabecera `X-API-Token`):
+Endpoints (los de `/api/*` requieren cabecera `X-API-Token`; `GET /` queda público para cargar el dashboard):
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| `GET` | `/` | Interfaz web de control |
-| `POST` | `/api/command` | Enviar un comando al Arduino |
-| `GET` | `/api/status` | Leer todos los sensores |
+| `GET` | `/` | Interfaz web de control (pública) |
+| `POST` | `/api/command` | Enviar un comando al Arduino (requiere token) |
+| `GET` | `/api/status` | Leer todos los sensores (requiere token) |
 
 
 
 ### Firmware Arduino
 
 Subir `garden/garden.ino` al Arduino (configura su IP de forma fija) y ajustar la IP del host en el firmware si el Arduino debe postear lecturas.
+
+El firmware define 4 relés (`pins 2-5`), pero la app Python solo envía comandos para los relés 1-3: no existen `on4`/`off4` en la CLI, la UI ni la API.
 
 ## Configuración
 
